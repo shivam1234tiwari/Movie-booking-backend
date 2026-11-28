@@ -171,9 +171,98 @@ export const createShow = async (req, res) => {
 };
 
 
+
 export const getAllShows = async (req, res) => {
   try {
-    const shows = await Show.find()
+    const { movie, theatre, city, date, status } = req.query;
+
+    const filter = {};
+
+    // Movie filter
+    if (movie) {
+      if (!mongoose.Types.ObjectId.isValid(movie)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid Movie ID",
+        });
+      }
+      filter.movie = movie;
+    }
+
+    // Theatre filter
+    if (theatre) {
+      if (!mongoose.Types.ObjectId.isValid(theatre)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid Theatre ID",
+        });
+      }
+      filter.theatre = theatre;
+    }
+
+    // City filter
+    if (city) {
+      const theatres = await Theatre.find({
+        city: { $regex: city, $options: "i" },
+      }).select("_id");
+
+      const theatreIds = theatres.map((item) => item._id);
+
+      filter.theatre = {
+        ...(filter.theatre ? { $eq: filter.theatre } : {}),
+        $in: theatreIds,
+      };
+    }
+
+    // Status filter
+    if (status) {
+      const allowedStatuses = [
+        "SCHEDULED",
+        "CANCELLED",
+        "COMPLETED",
+      ];
+
+      if (!allowedStatuses.includes(status.toUpperCase())) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid show status",
+        });
+      }
+
+      filter.status = status.toUpperCase();
+    }
+
+    // Date filter (UTC day)
+    if (date) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        return res.status(400).json({
+          success: false,
+          message: "Date must be in YYYY-MM-DD format",
+        });
+      }
+
+      const startOfDay = new Date(`${date}T00:00:00.000Z`);
+
+      if (
+        Number.isNaN(startOfDay.getTime()) ||
+        startOfDay.toISOString().slice(0, 10) !== date
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid date",
+        });
+      }
+
+      const endOfDay = new Date(startOfDay);
+      endOfDay.setUTCDate(endOfDay.getUTCDate() + 1);
+
+      filter.startTime = {
+        $gte: startOfDay,
+        $lt: endOfDay,
+      };
+    }
+
+    const shows = await Show.find(filter)
       .populate("movie", "name language")
       .populate("theatre", "name city address")
       .populate("screen", "name totalSeats screenType")
@@ -193,6 +282,7 @@ export const getAllShows = async (req, res) => {
     });
   }
 };
+
 
 
 export const getShowById = async (req, res) => {
