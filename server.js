@@ -6,6 +6,7 @@ import UserRoute from './routes/userRoutes.js'
 import theatreRoute from "./routes/theatreRoute.js";
 import screenRoute from "./routes/screenRoute.js";
 import showRoute from "./routes/showRoute.js";
+import seatRoutes from "./routes/SeatRoutes.js";
 
 
 dotenv.config();
@@ -24,6 +25,7 @@ app.use('/api/v1',UserRoute);
 app.use("/api/theatre", theatreRoute);
 app.use("/api/screen", screenRoute);
 app.use("/api/show", showRoute);
+app.use("/api/seats", seatRoutes);
 
 
 
