@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 const bookingSchema = new mongoose.Schema(
@@ -17,6 +18,13 @@ const bookingSchema = new mongoose.Schema(
     seats: {
       type: [String],
       required: true,
+      validate: {
+        validator: function (seats) {
+          return seats.length > 0 &&
+            new Set(seats).size === seats.length;
+        },
+        message: "Select at least one unique seat.",
+      },
     },
 
     totalAmount: {
