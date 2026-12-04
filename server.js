@@ -8,6 +8,9 @@ import screenRoute from "./routes/screenRoute.js";
 import showRoute from "./routes/showRoute.js";
 import seatRoutes from "./routes/SeatRoutes.js";
 import bookingRoutes from "./routes/BookingRoutes.js";
+import showSeatRoutes from "./routes/showSeatroutes.js";
+
+
 
 dotenv.config();
 
@@ -27,7 +30,7 @@ app.use("/api/screen", screenRoute);
 app.use("/api/show", showRoute);
 app.use("/api/seats", seatRoutes);
 app.use("/api/bookings", bookingRoutes);
-
+app.use("/api/show-seats", showSeatRoutes);
 
 app.get('/', (req, res) => {
     return res.status(200).json({

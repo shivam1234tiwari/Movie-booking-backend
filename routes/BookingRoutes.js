@@ -6,6 +6,7 @@ import {
   getAllBookings,
   getBookingById,
   cancelBooking,
+  getMyBookings
 } from "../controllers/BookingController.js";
 
 import { authMiddleware } from "../middleware/authMiddleware.js";
@@ -24,4 +25,5 @@ router.get("/:id", authMiddleware, getBookingById);
 // Cancel Booking
 router.patch("/:id/cancel", authMiddleware, cancelBooking);
 
+router.get("/my-bookings", authMiddleware, getMyBookings);
 export default router;
